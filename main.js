@@ -80,6 +80,7 @@ const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DEV = location.hash === "#dev";
+const PHONE = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820;      // smaller chip, smaller screen: spend less on each frame
 let seed = 11;
 const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * (seed / 2147483647); };
 const aside = f => { const s = seed, r = f(); seed = s; return r; };        // chance for the room, without disturbing anyone else's
@@ -458,7 +459,7 @@ function buildAprons() {
    LIGHT
    ============================================================ */
 const sun = new THREE.DirectionalLight("#fff4e0", 2.5), hemi = new THREE.HemisphereLight("#eaf7ff", "#ffe3d3", 1.25), SUN = new THREE.Vector3(-.55, 1.15, .62).normalize();
-sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.near = .2; sun.shadow.camera.far = 6; sun.shadow.bias = -.0004; sun.shadow.normalBias = .004; sun.shadow.radius = 5; sun.shadow.intensity = .62;
+sun.castShadow = true; sun.shadow.mapSize.set(PHONE ? 1024 : 2048, PHONE ? 1024 : 2048); sun.shadow.camera.near = .2; sun.shadow.camera.far = 6; sun.shadow.bias = -.0004; sun.shadow.normalBias = .004; sun.shadow.radius = 5; sun.shadow.intensity = .62;
 scene.add(sun, sun.target, hemi);
 
 /* late afternoon until the secret is out, then the whole room brightens for the party */
@@ -515,7 +516,7 @@ const pShrink = pass({ ...aoU, tColor: { value: null }, uPx: { value: new THREE.
   void main(){ vec3 c = vec3(0.0); float w = 0.0; for (int i = 0; i < 4; i++) { vec2 o = (vec2(i & 1, i >> 1) - .5) * uPx; vec3 s = min(texture2D(tColor, vUv + o).rgb, vec3(12.0)); if (!(dot(s, s) < 1e6)) s = vec3(0.0); float k = 1.0 / (1.0 + max(s.r, s.g)); c += s * k; w += k; } gl_FragColor = vec4(c / w * shade(vUv), coc(vUv)); }`);
 const pBlur = pass({ tHalf: { value: null }, uRadius: { value: new THREE.Vector2() } }, `uniform sampler2D tHalf; uniform vec2 uRadius; varying vec2 vUv;
   void main(){ vec4 c0 = texture2D(tHalf, vUv); vec3 sum = c0.rgb; float tot = 1.0, near = max(0.0, -c0.a), n = 1.0;
-    for (int i = 1; i < 44; i++) { float r = sqrt(float(i) / 44.0), a = float(i) * 2.39996; vec4 s = texture2D(tHalf, vUv + vec2(cos(a), sin(a)) * r * uRadius);
+    for (int i = 1; i < ${PHONE ? 22 : 44}; i++) { float r = sqrt(float(i) / ${PHONE ? "22.0" : "44.0"}), a = float(i) * 2.39996; vec4 s = texture2D(tHalf, vUv + vec2(cos(a), sin(a)) * r * uRadius);
       float reach = s.a > c0.a ? min(abs(s.a), max(abs(c0.a), near)) : abs(s.a); float w = smoothstep(r - .12, r + .12, reach + .001); sum += s.rgb * w; tot += w; near += max(0.0, -s.a) * step(r, -s.a); n += 1.0; }
     gl_FragColor = vec4(sum / tot, max(abs(c0.a), clamp(near / n * 2.2, 0.0, 1.0))); }`);
 const pMix = pass({ ...aoU, tColor: { value: null }, tBlur: { value: null } }, `${SOFT} uniform sampler2D tColor, tBlur; varying vec2 vUv;
@@ -533,7 +534,7 @@ function sizeUp() {
   renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
   camera.aspect = W / H; camera.fov = tall ? 52 : 38; camera.updateProjectionMatrix();
   const w = Math.max(2, Math.round(W * dpr)), h = Math.max(2, Math.round(H * dpr)); [rt, half, half2, comp, dark].forEach(t => { t?.depthTexture?.dispose(); t?.dispose(); });
-  const o = { type: THREE.HalfFloatType }; rt = new THREE.WebGLRenderTarget(w, h, { ...o, samples: dpr > 1.6 ? 2 : 4 }); rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
+  const o = { type: THREE.HalfFloatType }; rt = new THREE.WebGLRenderTarget(w, h, { ...o, samples: PHONE || dpr > 1.6 ? 2 : 4 }); rt.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
   half = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { ...o, depthBuffer: false }); half2 = half.clone(); comp = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: false });
   lensU.tDepth.value = rt.depthTexture; pShrink.material.uniforms.tDepth.value = rt.depthTexture; pShrink.material.uniforms.uPx.value.set(1 / w, 1 / h);
   dark = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { depthBuffer: false }); pAo.material.uniforms.tDepth.value = rt.depthTexture; pAo.material.uniforms.uTan.value.set(Math.tan(camera.fov * Math.PI / 360) * camera.aspect, Math.tan(camera.fov * Math.PI / 360));
@@ -552,9 +553,10 @@ function shoot() {
 let black, white;
 
 /* keep it smooth: sharpness first, then depth of field */
-const quality = { maxDpr: 2, sum: 0, n: 0, step: 0,
-  watch(ms) { if (ms > 120 || document.hidden) { this.sum = this.n = 0; return; } this.sum += ms; this.n++; if (this.sum < 1000) return; const avg = this.sum / this.n; this.sum = this.n = 0; if (avg <= 20) return;
-    this.step++; if (this.step === 1 && devicePixelRatio > 1.5) { this.maxDpr = 1.5; sizeUp(); } else if (useAo) useAo = false; else if (useDof) useDof = false; else if (this.maxDpr > 1.2) { this.maxDpr = 1.2; sizeUp(); } } };
+const quality = { maxDpr: PHONE ? 1.75 : 2, sum: 0, n: 0, step: 0, jam: 0,
+  watch(ms) { if (document.hidden || (ms > 120 && ++this.jam < 4)) { this.sum = this.n = 0; return; } if (ms <= 120) this.jam = 0;   // one hiccup is forgiven, a run of them is not
+    this.sum += ms; this.n++; if (this.sum < 1000) return; const avg = this.sum / this.n; this.sum = this.n = 0; if (avg <= 20) return; this.down(); if (avg > 34) this.down(); },      // really struggling: two steps at once
+  down() { this.step++; if (this.step === 1 && devicePixelRatio > 1.5) { this.maxDpr = 1.5; sizeUp(); } else if (useAo) useAo = false; else if (useDof) useDof = false; else if (this.maxDpr > 1.2) { this.maxDpr = 1.2; sizeUp(); } } };
 
 /* ============================================================
    ONE FRAME OF FILM AT TIME t
@@ -594,6 +596,9 @@ function frame(t, time, ease) {
    RUNNING IT
    ============================================================ */
 let entered = false, shown = 0, last = 0, vel = 0, gateGone = 0, shotNow = -1;
+/* a phone's address bar sliding away changes the height many times a second: stretch the picture (object-fit) and redraw at the new size once it has settled */
+let grewAt = 0, grewTo = 0;
+function fit(now) { const s = $("#stage"), w = s.clientWidth, h = s.clientHeight; if (w === W && h === H) { grewTo = 0; return false; } if (w === W && Math.abs(h - H) < H * .3) { if (h !== grewTo) { grewTo = h; grewAt = now; } if (now - grewAt < 250) return false; } grewTo = 0; sizeUp(); return true; }
 const span = () => Math.max(1, $("#film").offsetHeight - innerHeight);
 /* Every section has the same length of page. "u" counts sections: 3 is resting on the fourth, 3.5 is half way to the fifth.
    Close to a whole number the film barely moves, so each line holds while she reads it. */
@@ -607,8 +612,18 @@ const sect = () => span() / LAST, timeAt = y => tOf(y / sect()), yAt = t => uOf(
 const hand = { on: false, finger: false, goal: 0, from: 0, lo: 0, hi: 1, y: 0, moved: 0, wheelAt: 0, began: 0, arrived: 0, size: 0, peak: 0, dir: 0 };
 function lineUp() { scrollTo({ top: hand.goal * sect(), behavior: "instant" }); hand.y = scrollY; }
 function begin(now) { const at = Math.round(uOf(shown)), going = hand.on; hand.on = true; hand.from = hand.goal; hand.lo = Math.max(0, at - 1); hand.hi = Math.min(LAST, at + 1); hand.began = now; hand.arrived = 0; hand.peak = hand.size = 0; hand.moved = now; if (going) lineUp(); }     // from rest, keep the first bit of movement: the browser may already have made it
-addEventListener("touchstart", () => { if (!entered) return; hand.finger = true; begin(performance.now()); hand.moved = performance.now(); }, { passive: true });
-for (const n of ["touchend", "touchcancel"]) addEventListener(n, e => { if (!e.touches.length) { hand.finger = false; hand.moved = performance.now(); } }, { passive: true });
+/* On a touch screen the film follows the finger directly. The page itself never moves, so there is no leftover momentum to fight and the address bar stays put. */
+const grip = { on: false, y: 0, goal: 0, at: 0, last: 0, v: 0 };
+addEventListener("touchstart", e => { if (!entered || root.classList.contains("flat")) return; if (e.touches.length > 1) { grip.on = hand.finger = false; return; } const now = performance.now(); hand.finger = true; begin(now); Object.assign(grip, { on: true, y: e.touches[0].clientY, last: e.touches[0].clientY, goal: hand.goal, at: now, v: 0 }); }, { passive: true });
+addEventListener("touchmove", e => {
+  if (!grip.on || e.touches.length > 1) return; if (e.cancelable) e.preventDefault(); const y = e.touches[0].clientY, now = performance.now(), dt = Math.max(1, now - grip.at);
+  grip.v += ((grip.last - y) / dt - grip.v) * Math.min(1, dt / 40); grip.last = y; grip.at = now; hand.goal = clamp(grip.goal + (grip.y - y) / (H * .6), hand.lo, hand.hi); hand.moved = now;
+}, { passive: false });
+for (const n of ["touchend", "touchcancel"]) addEventListener(n, e => {
+  if (e.touches.length || !hand.finger) return; hand.finger = false; const far = grip.y - grip.last, now = performance.now();
+  if (grip.on && now - grip.at < 90 && Math.abs(grip.v) > .3 && Math.abs(far) > 12 && far * grip.v > 0) hand.goal = clamp(hand.from + Math.sign(far) * Math.max(.12, Math.abs(hand.goal - hand.from)), hand.lo, hand.hi);      // a short, quick flick counts too
+  grip.on = false; hand.moved = hand.wheelAt = now - 1000;                       // let go: settle at once
+}, { passive: true });
 addEventListener("wheel", e => {
   if (!entered || e.ctrlKey || !e.deltaY) return; const now = performance.now(), d = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1), dir = Math.sign(e.deltaY), h = hand;
   const fresh = !h.on || now - h.wheelAt > 220 || (dir !== h.dir && d > 3),
@@ -628,8 +643,8 @@ const shotAt = t => { let i = 0; while (i < LAST && t >= STARTS[i + 1]) i++; ret
 
 function loop() {
   requestAnimationFrame(loop);
-  const now = performance.now(), ms = now - last, dt = Math.min(.1, ms / 1000); last = now; if (!entered) { if ($("#stage").clientWidth !== W || $("#stage").clientHeight !== H) { sizeUp(); frame(0, 0, 1); shoot(); } return; }
-  if ($("#stage").clientWidth !== W || $("#stage").clientHeight !== H) sizeUp();
+  const now = performance.now(), ms = now - last, dt = Math.min(.1, ms / 1000); last = now; if (!entered) { if (fit(now)) { frame(0, 0, 1); shoot(); } return; }
+  fit(now);
   quality.watch(ms); lampWarm = Math.min(3, lampWarm + dt);
   follow(now); const target = tOf(hand.goal);
   if (RM) {

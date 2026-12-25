@@ -22,7 +22,9 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 .js #film{height:1800vh}
 .js #stage{position:fixed;inset:0;overflow:hidden;background:var(--sky)}
 .js #stage>*{position:absolute}
-#view,#still{inset:0;width:100%;height:100%;display:block}
+#view,#still{inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.ready:not(.flat) #stage{touch-action:pinch-zoom}
+.sound{touch-action:manipulation}
 #still{opacity:0;pointer-events:none}
 #still.fade{transition:opacity .4s linear}
 #scrim{inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s var(--ease);
