@@ -1,0 +1,160 @@
+@font-face{font-family:"Young Serif";font-weight:400;font-display:block;src:url(fonts/young.woff2) format("woff2")}
+@font-face{font-family:"Nunito";font-weight:600 800;font-display:block;src:url(fonts/nunito.woff2) format("woff2")}
+
+/* colours borrowed from the little guy at the end: salmon, rice, seaweed, blush, plus a clear sky */
+:root{
+  --sky:#bfd6d6; --haze:21,78,54;
+  --fade:linear-gradient(0deg,rgba(21,78,54,.64),rgba(21,78,54,.57) 20%,rgba(21,78,54,.42) 32%,rgba(21,78,54,0) 52%);
+  --ink:#15382b; --red:#b03f27; --rice:#fffdf7; --butter:#ffd65c;
+  --ease:cubic-bezier(.22,1,.36,1); --boing:cubic-bezier(.3,1.5,.5,1);
+  --fat:"Young Serif",Georgia,serif; --sans:Nunito,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--sky);color:var(--ink);-webkit-text-size-adjust:100%;scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
+body{font-family:var(--fat);font-weight:400;overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
+html.waiting{overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.caps{font:800 16px/1.5 var(--sans);color:var(--ink)}
+
+/* the film */
+.js #film{height:1800vh}
+.js #stage{position:fixed;inset:0;overflow:hidden;background:var(--sky)}
+.js #stage>*{position:absolute}
+#view,#still{inset:0;width:100%;height:100%;display:block}
+#still{opacity:0;pointer-events:none}
+#still.fade{transition:opacity .4s linear}
+#scrim{inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s var(--ease);
+  background:linear-gradient(0deg,rgba(var(--haze),.64),rgba(var(--haze),.50) 14%,rgba(var(--haze),.24) 24%,rgba(var(--haze),0) 35%)}
+#scrim.on{opacity:1}
+#cover{inset:0;background:var(--sky);opacity:0;pointer-events:none;transition:opacity .35s linear}
+#cover.on{opacity:1}
+
+/* one line at a time, lower left */
+.js .line{left:clamp(28px,2.8vw,60px);bottom:clamp(24px,2.6vw,56px);max-width:42vw;opacity:0;pointer-events:none;   /* never visibility:hidden: a screen reader should find the whole story, in order */
+  transition:opacity .5s var(--ease)}
+.js .line.on{opacity:1;transition:opacity .2s var(--ease)}
+.line,.say{font-size:clamp(36px,4.3vw,74px);line-height:1.1;text-wrap:balance}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:.1em .08em .24em;margin:-.1em -.08em -.24em}
+.w>span{display:inline-block;transform:translateY(125%);transition:transform 0s .5s}
+.on .w>span{transform:none;transition:transform 1s var(--ease) calc(var(--i)*70ms)}
+
+/* title card */
+.js .card{left:0;right:0;bottom:auto;top:50%;max-width:none;transform:translateY(-52%);text-align:center;text-transform:uppercase;font-variant-numeric:lining-nums;padding:0 5vw}
+.card h1{font:400 clamp(36px,5.9vw,100px)/1.02 var(--fat);letter-spacing:.01em;margin:2.4vh 0 4.2vh;text-wrap:balance}
+.card .caps{font-size:clamp(16px,1.3vw,21px);letter-spacing:.03em}
+.card>.caps{font:400 clamp(24px,2.3vw,38px)/1.1 var(--fat)}
+.facts{display:inline-flex;align-items:center;gap:36px;text-align:left}
+.facts ul{list-style:none;line-height:1.65}
+.stamp{flex:none;width:92px;height:92px;display:grid;place-items:center;border:1.5px solid currentColor;border-radius:50%;font:400 22px/1 var(--fat)}
+.js .rise{opacity:0;transform:translateY(14px);transition:opacity 0s .5s,transform 0s .5s}
+.js .on .rise{opacity:1;transform:none;transition:opacity .9s var(--ease) var(--d),transform .9s var(--ease) var(--d)}
+
+/* cream words on the green, dark words on the wood */
+.js:not(.flat) .line:not(.sign):not(.card),.ready .gate-in{color:var(--rice);text-shadow:0 1px 22px rgba(12,48,33,.55)}
+
+
+/* buttons */
+.btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;justify-content:center;border:1.5px solid var(--rice);color:var(--rice);font:700 18px/1 var(--sans);text-shadow:none;transition:color .4s var(--ease),background .4s}
+#enter{align-items:flex-end;width:112px;height:174px;padding:0 0 27px;border-radius:56px 56px 0 0}
+#enter::before{content:"";position:absolute;inset:-1px;z-index:-1;background:var(--rice);transform:translateY(102%);transition:transform .55s var(--ease)}
+#enter:active{color:var(--ink)}
+#enter:active::before{transform:none}
+.sound{align-items:center;width:68px;height:68px;border-radius:50%}
+.sound span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#sound{background:rgba(var(--haze),.5)}
+@media (hover:hover){
+  #enter:hover,.sound:hover{color:var(--ink)}
+  #enter:hover::before{transform:none}
+  .sound:hover,#sound:hover{background:var(--rice)}
+}
+.btn:focus-visible{outline:3px solid var(--rice);outline-offset:4px}
+.bars{position:relative;display:flex;align-items:center;gap:5px;height:24px}
+.bars i{width:2px;height:100%;background:currentColor;transform:scaleY(.45);transition:transform .3s}
+.bars::after{content:"";position:absolute;left:50%;top:50%;width:34px;height:2px;margin:-1px 0 0 -17px;background:currentColor;transform:rotate(-45deg) scaleX(0);transition:transform .35s var(--ease)}
+[aria-pressed=false] .bars::after{transform:rotate(-45deg)}
+[aria-pressed=true] .bars i{animation:meter 1.03s ease-in-out infinite alternate}
+[aria-pressed=true] .bars i:nth-child(2){animation-delay:-.62s}
+[aria-pressed=true] .bars i:nth-child(3){animation-delay:-.31s}
+@keyframes meter{from{transform:scaleY(.28)}to{transform:scaleY(1)}}
+#sound{position:fixed;z-index:20;top:max(18px,env(safe-area-inset-top));right:20px;width:58px;height:58px;opacity:0;visibility:hidden;transition:opacity 1s var(--ease),color .4s,background .4s}
+
+#sound.on{opacity:1;visibility:visible}
+
+/* opening: a plain wall while it loads, then the room itself */
+#gate{display:none}
+.js #gate{position:fixed;inset:0;z-index:30;display:block;background:var(--sky);transition:background 1.6s var(--ease),opacity .7s var(--ease),visibility 0s .7s}
+.js.ready #gate{background:transparent}
+#gate::before{content:"";position:absolute;inset:0;background:var(--fade);opacity:0;transition:opacity 1.6s var(--ease)}
+.ready #gate::before{opacity:1}
+#gate::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--ink);transform:scaleX(var(--p,0));transform-origin:0 50%;transition:opacity .6s}
+.ready #gate::after{opacity:0}
+#gate.gone{opacity:0;visibility:hidden;pointer-events:none}
+.gate-in{position:absolute;left:8vw;right:8vw;bottom:11vh}
+.gate-for{font:400 clamp(52px,7.2vw,120px)/1 var(--fat);transition:color 1.2s var(--ease)}
+.ready .gate-for{color:var(--rice)}
+.gate-act{display:flex;align-items:flex-end;gap:22px;margin-top:30px}
+#slowly{margin-top:20px;font:700 17px/1.3 var(--sans);color:var(--rice)}
+.gate-act,#slowly{opacity:0;visibility:hidden;transition:opacity 1s var(--ease) .5s}
+.ready .gate-act,.ready #slowly{opacity:1;visibility:visible}
+#count{position:absolute;right:8vw;bottom:11vh;font:700 17px/1.3 var(--sans);font-variant-numeric:tabular-nums;transition:opacity .5s}
+.ready #count{opacity:0}
+#count.note{left:8vw;bottom:5vh}
+
+.js .us{position:absolute;left:0;bottom:calc(100% + 26px);width:clamp(104px,9.5vw,150px);height:auto;border-radius:50%;border:6px solid var(--rice);opacity:0;transform:scale(.4) rotate(-14deg);transition:opacity 0s .5s,transform 0s .5s}
+.js .on .us{opacity:1;transform:rotate(-4deg);transition:opacity .3s linear .4s,transform .8s var(--boing) .4s}
+
+/* the making of it */
+.what{font-size:clamp(36px,4.3vw,74px);line-height:1.08}
+.how{font:700 clamp(18px,1.45vw,24px)/1.35 var(--sans);margin-top:.5em;max-width:17em}
+.js .step{max-width:31vw}
+.js .sign{left:8vw;max-width:none;bottom:9vh}
+.name{font-size:clamp(22px,2.3vw,40px);line-height:1.2;margin-top:.1em}
+.wish{font-size:clamp(28px,3.3vw,58px);line-height:1.15;margin-top:.5em;color:#97301c}
+.on .name .w>span{transition-delay:calc(var(--i)*70ms + .3s)}
+.on .wish .w>span{transition-delay:calc(var(--i)*110ms + .9s)}
+.js .how{opacity:0;transform:translateY(8px);transition:opacity 0s .5s,transform 0s .5s}
+.js .on .how{opacity:1;transform:none;transition:opacity .9s var(--ease) .35s,transform .9s var(--ease) .35s}
+
+/* phone */
+@media (max-aspect-ratio:9/10){
+  .js .line{left:6vw;right:6vw;max-width:none;bottom:calc(env(safe-area-inset-bottom) + 26px)}
+  .js .sign{bottom:max(5vh,calc(env(safe-area-inset-bottom) + 26px));text-align:center}
+  .name{font-size:clamp(20px,5.6vw,30px)}
+  .wish{font-size:clamp(25px,7vw,40px);color:inherit}
+  .line,.say{font-size:clamp(30px,8vw,44px);line-height:1.08}
+  .js .card{left:0;right:0;bottom:auto;padding:0 5vw}
+  .card h1{font-size:clamp(34px,10vw,56px)}
+  .card>.caps{font-size:clamp(21px,6.2vw,34px)}
+  .facts{flex-direction:column;gap:26px;text-align:center}
+  .facts .caps{font-size:clamp(13.5px,3.9vw,20px)}
+  .js .step{max-width:none}
+  .what{font-size:clamp(34px,9vw,46px)}
+  .how{font-size:19px;text-wrap:balance}
+  .js .us{left:50%;margin-left:-46px;width:92px;bottom:calc(100% + 18px)}
+  .gate-in{left:6vw;right:6vw;bottom:max(7vh,calc(env(safe-area-inset-bottom) + 40px));text-align:center}
+  .gate-act{justify-content:center;margin-top:24px}
+  #slowly{margin-top:16px}
+  #count{left:0;right:0;bottom:7vh;text-align:center}
+  #sound{right:14px;top:max(14px,env(safe-area-inset-top))}
+}
+
+/* the quiet page: no 3D available, or no scripts */
+.flat #film,html:not(.js) #film{height:auto}
+.flat #stage,html:not(.js) #stage{position:static!important;height:auto!important;overflow:visible!important;padding:18vh 8vw 22vh}
+.flat #stage>*{position:static!important}
+.flat canvas,.flat #scrim,.flat #cover,.flat #sound,html:not(.js) canvas,html:not(.js) #sound{display:none!important}
+.flat .line,html:not(.js) .line{display:block;opacity:1!important;visibility:visible!important;transform:none!important;margin:0 0 34vh;text-align:center;max-width:none!important}
+.flat .sign,html:not(.js) .sign{margin-bottom:0}
+.flat .us,html:not(.js) .us{position:static!important;display:block;margin:0 auto 26px;width:130px;height:auto;border-radius:50%}
+.flat .how{margin-left:auto;margin-right:auto}
+.flat .us,.flat .how,.flat .w>span,.flat .rise{transform:none!important;opacity:1!important}
+
+@media (prefers-reduced-motion:reduce){
+  [aria-pressed=true] .bars i{animation:none;transform:scaleY(.75)}
+  .w>span,.on .w>span{transform:none!important;transition:none!important}
+  .js .rise,.js .on .rise{transform:none;transition:opacity .4s linear}
+  .js .how,.js .us{transform:none!important;transition:opacity .4s linear!important}
+  .js .line,.js .line.on{transition:opacity .4s linear}
+}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>For Lady</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#bfd6d6">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<meta property="og:type" content="website">
+<meta property="og:title" content="You've got plans, Lady">
+<meta property="og:description" content="Open when I tell you.">
+<!-- Once this is online, make this the full address, e.g. https://your-site/preview.jpg -->
+<meta property="og:image" content="https://lady.silvertonedesignco.com/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23bfd6d6'/%3E%3Cpath d='M13 8h6l7 12H6z' fill='%23d4654b'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/young.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script>document.documentElement.classList.add("js")</script>
+<script type="module" src="main.js"></script>
+<script>if(location.protocol==="file:")addEventListener("DOMContentLoaded",function(){var c=document.getElementById("count");c.className="caps note";c.textContent="This page needs to be opened from a web address, not as a file. Drop the folder on Netlify, or serve it locally."})</script>
+<noscript><style>#gate,#sound{display:none!important}</style></noscript>
+</head>
+<body>
+
+<section id="gate" aria-label="Opening">
+  <div class="gate-in">
+    <p class="gate-for">For Lady</p>
+    <div class="gate-act">
+      <button id="enter" class="btn" type="button" disabled>Enter</button>
+      <button class="btn sound" type="button" aria-pressed="true"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span>Sound on</span></button>
+    </div>
+    <p id="slowly">Scroll slowly.</p>
+  </div>
+  <p id="count" aria-hidden="true">0</p>
+</section>
+
+<button id="sound" class="btn sound" type="button" aria-pressed="true"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span>Sound on</span></button>
+
+<main id="film">
+  <div id="stage">
+    <canvas id="view" aria-hidden="true"></canvas>
+    <canvas id="still" aria-hidden="true"></canvas>
+    <div id="scrim" aria-hidden="true"></div>
+
+    <p class="line" data-in="0.6" data-out="1.25">Lady,</p>
+    <p class="line" data-in="2.1" data-out="6.4">I've been planning something.</p>
+    <p class="line" data-in="7.6" data-out="11.9">Sunday evening. Keep it clear.</p>
+    <p class="line" data-in="13.1" data-out="17.4">Somewhere we've never been.</p>
+    <p class="line" data-in="18.6" data-out="23.9">Two seats at the counter.</p>
+    <p class="line" data-in="25.1" data-out="30.4">But we won't be sitting.</p>
+    <div class="line step" data-in="33.9" data-out="36.2">
+      <p class="what">Nori</p>
+      <p class="how">Toasted seaweed. Shiny side down, rough side up.</p>
+    </div>
+    <div class="line step" data-in="37" data-out="39.7">
+      <p class="what">Rice</p>
+      <p class="how">Short grain, still a little warm. Wet hands, or you’ll wear it.</p>
+    </div>
+    <div class="line step" data-in="40.4" data-out="42.4">
+      <p class="what">Sesame</p>
+      <p class="how">A pinch. Okay, two.</p>
+    </div>
+    <div class="line step" data-in="43.1" data-out="45.2">
+      <p class="what">Cucumber</p>
+      <p class="how">Long, thin and cold. This is the crunch.</p>
+    </div>
+    <div class="line step" data-in="45.9" data-out="48">
+      <p class="what">Avocado</p>
+      <p class="how">Perfectly ripe, which gives us about eleven minutes.</p>
+    </div>
+    <div class="line step" data-in="48.7" data-out="51.3">
+      <p class="what">Salmon</p>
+      <p class="how">The star. Try not to eat it yet.</p>
+    </div>
+    <div class="line step" data-in="52" data-out="57.6">
+      <p class="what">Tuck, roll, squeeze</p>
+      <p class="how">Firm, but kind. Like a good hug.</p>
+    </div>
+    <div class="line step" data-in="58.6" data-out="63.6">
+      <p class="what">Slice</p>
+      <p class="how">Wet knife, one clean pull. No sawing.</p>
+    </div>
+    <div class="line step" data-in="63.6" data-out="66.3">
+      <p class="what">Eight pieces</p>
+      <p class="how">Four each. We can negotiate.</p>
+    </div>
+    <p class="line" data-in="67.8" data-out="71.2">We're making it ourselves.</p>
+
+    <section class="line card" id="card" data-in="73.2" data-out="77.1">
+      <p class="caps rise">Sunday · December 27</p>
+      <h1>A sushi class, for two.</h1>
+      <div class="facts">
+        <ul class="caps">
+          <li class="rise">5:00 – 7:00 PM</li>
+          <li class="rise">Chef Robèar at Yerba2</li>
+          <li class="rise">301 S Washington St · Alexandria, VA</li>
+        </ul>
+        <span class="stamp rise" role="img" aria-label="Stamped L and B"><span aria-hidden="true">L &amp; B</span></span>
+      </div>
+    </section>
+
+    <div class="line sign" data-in="78.6" data-out="999">
+      <img class="us" src="img/us.jpg" width="560" height="560" alt="The two of us">
+      <p class="say">Love, Boots,</p>
+      <p class="name">LaBrew Solomon II.</p>
+      <p class="wish">Merry Christmas Baby.</p>
+    </div>
+    <div id="cover" aria-hidden="true"></div>
+  </div>
+</main>
+</body>
+</html>
